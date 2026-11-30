@@ -281,7 +281,14 @@ textarea { width: 100%; min-height: 140px; font-family: var(--font-num); font-si
 details.yr { border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; background: var(--surface); }
 details.yr + details.yr { margin-top: 8px; }
 details.yr > summary { cursor: pointer; padding: 10px 0; display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 14px; }
-details.yr > summary span { font-weight: 400; color: var(--muted); font-size: 12.5px; font-family: var(--font-num); }
+details.yr > summary span { font-weight: 400; color: var(--muted); font-size: 12.5px; font-family: var(--font-num); margin-left: auto; text-align: right; }
+details.yr > summary { list-style: none; align-items: center; }
+details.yr > summary::-webkit-details-marker { display: none; }
+details.yr > summary::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; margin: 0 4px 0 6px; }
+details.yr[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.subj-name strong::after { content: ""; display: inline-block; width: 6px; height: 6px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-3px) rotate(45deg); transition: transform 0.15s; margin-left: 8px; }
+.subj-name[aria-expanded="true"] strong::after { transform: translateY(1px) rotate(-135deg); }
+@media (prefers-reduced-motion: reduce) { details.yr > summary::after, .subj-name strong::after { transition: none; } }
 .quick { display: flex; gap: 6px; flex-wrap: wrap; padding: 4px 0 8px; }
 .marg { display: grid; gap: 6px; }
 .marg div { display: grid; grid-template-columns: 7em 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
