@@ -73,7 +73,6 @@ button, select, input { font: inherit; color: inherit; }
 .btn { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
 .btn:hover { border-color: var(--accent); }
 .btn.primary { background: var(--accent); color: var(--surface); border-color: var(--accent); }
-.sample-note { font-size: 12px; color: var(--muted); }
 
 /* tabs */
 .tabs { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(6px); padding: 8px 0; margin: 0 -16px 8px; padding-left: 16px; padding-right: 16px; border-bottom: 1px solid var(--line); }
@@ -294,7 +293,7 @@ details.yr[open] > summary::after { transform: translateY(2px) rotate(-135deg); 
 .marg div { display: grid; grid-template-columns: 7em 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
 .marg .v { font-family: var(--font-num); }
 .marg .v.ng { color: var(--crit); font-weight: 600; }
-/* ---- shell: header, bottom nav, banner, toast ---- */
+/* ---- shell: header, bottom nav, toast ---- */
 body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0 10px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; flex-wrap: nowrap; min-width: 0; }
@@ -320,9 +319,6 @@ body.is-setup { padding-bottom: 24px; }
 .bnav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .bnav a[aria-current="page"] { color: var(--accent); }
 .bnav a[aria-current="page"] svg { stroke-width: 2.4; }
-.banner { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; font-size: 13.5px; }
-.banner p { margin: 0; }
-@media (max-width: 460px) { .banner { grid-template-columns: 1fr; } }
 .toast { position: fixed; left: 16px; right: 16px; margin: 0 auto; width: fit-content; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 30; background: var(--ink); color: var(--paper); border-radius: 10px; padding: 10px 14px; display: flex; gap: 14px; align-items: center; font-size: 13.5px; max-width: min(92vw, 560px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18); }
 .toast button { background: none; border: 0; color: color-mix(in srgb, var(--accent) 55%, var(--paper)); font-weight: 700; cursor: pointer; padding: 4px 2px; white-space: nowrap; }
 /* ---- view head ---- */
@@ -555,7 +551,6 @@ footer a { color: var(--accent); }
     </a>
     <a class="me" href="#setup" id="mechip" aria-label="コースと学年を変える"></a>
   </header>
-  <div id="banner"></div>
   <main id="view" class="stack"></main>
   <footer>
     <span>判定は学則・評価認定規程にもとづく目安で、最終的な判断は学校の修了認定会議によります。入力した成績や欠課は、この端末のブラウザにだけ保存されます。</span>
@@ -591,28 +586,15 @@ const BASE4_OF = { '物質プロセス': '生活と物質', '物質デザイン'
 const DEFAULT_CHOICE = { art: '音楽', base4: '生活と物質', domain: '物質デザイン', lang4: '', hum5: '', modphys: false, intern: false, sdgs: [], bousai: 0, sougou1: 0, sougou2: 0, sougou3: 0, transfer: false, jissen: false };
 /* 外部単位の種類：資格・検定（資格の上限10単位に入る）／大学・他の高専の授業／短期海外留学（常に一般科目） */
 function extType(e) { return ['qual', 'course', 'abroad'].includes(e.type) ? e.type : (/短期海外留学/.test(e.name || '') ? 'abroad' : 'course'); }
-function sample() {
-  return {
-    course: 'IN', year: 3, sample: true,
-    choice: Object.assign({}, DEFAULT_CHOICE, { lang4: '英語A', intern: true }),
-    status: { 'general-ALL-微分積分2': 'fail' },
-    grades: { 'general-ALL-解析2': { '後期中間': 62, '平常': 22 }, 'general-ALL-英語5': { '前期中間': 58, '前期末': 49, '平常:前期': 20 } },
-    absent: { 'general-ALL-解析2': 4, 'base-IN-プログラミング3': 3, 'base-IN-知能情報実験実習1': 2, 'general-ALL-英語5': 6, 'applied-ALL-応用専門PBL1': 1 },
-    quals: ['ITパスポート|'],
-    risk: { 'general-ALL-解析2': true },
-    gcfg: {},
-    external: [{ id: 'x1', type: 'course', name: '工学研究の最先端（大阪公立大学）', credits: 2, kind: '専門', year: 3, status: 'plan' }],
-    gradeSubject: 'general-ALL-解析2',
-    mapId: 'general-ALL-微分積分2'
-  };
-}
-function blankBase(course, year) { return { course: course || 'IN', year: year || 1, sample: false, setupDone: false, choice: Object.assign({}, DEFAULT_CHOICE), status: {}, grades: {}, absent: {}, quals: [], risk: {}, gcfg: {}, external: [], gradeSubject: '', mapId: '' }; }
-function blank() { return { course: state.course, year: state.year, sample: false, setupDone: true, choice: Object.assign({}, DEFAULT_CHOICE), status: {}, grades: {}, absent: {}, quals: [], risk: {}, gcfg: {}, external: [], gradeSubject: '', mapId: '' }; }
+function blankBase(course, year) { return { course: course || 'IN', year: year || 1, setupDone: false, choice: Object.assign({}, DEFAULT_CHOICE), status: {}, grades: {}, absent: {}, quals: [], risk: {}, gcfg: {}, external: [], gradeSubject: '', mapId: '' }; }
+function blank() { return { course: state.course, year: state.year, setupDone: true, choice: Object.assign({}, DEFAULT_CHOICE), status: {}, grades: {}, absent: {}, quals: [], risk: {}, gcfg: {}, external: [], gradeSubject: '', mapId: '' }; }
 let state;
 let stored = null;
 try { stored = JSON.parse(localStorage.getItem(KEY)); } catch (e) { stored = null; }
-state = stored && typeof stored === 'object' ? stored : blankBase();
-if (stored && stored.setupDone === undefined) state.setupDone = !stored.sample;
+/* 以前のサンプル表示のまま保存されていた場合は、最初の設定からやり直す */
+state = stored && typeof stored === 'object' && !stored.sample ? stored : blankBase();
+if (stored && state === stored && stored.setupDone === undefined) state.setupDone = true;
+delete state.sample;
 state.choice = Object.assign({}, DEFAULT_CHOICE, state.choice || {});
 ['status', 'grades', 'absent', 'risk', 'gcfg'].forEach(k => { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
 if (!Array.isArray(state.quals)) state.quals = [];
@@ -828,9 +810,7 @@ function todos(sm) {
   const genMargin = sm.gen.planned - sm.gen.req;
   if (genMargin <= 2) out.push([genMargin < 0 ? 'crit' : 'warn', `一般科目の余裕が${genMargin}単位しかありません`, '卒業には一般科目75単位が必要です。4年の外国語や5年の人文社会の選択科目、英検・TOEICなどで余裕を増やせます。', go('選択科目を見る', '#choose') + go('資格を追加する', '#quals')]);
   sm.fails.filter(s => !s.must).forEach(s => out.push(['info', `「${s.name}」が未修得です`, '前の学年の科目は、毎年度1回、前期末までに再認定試験を受けられます（最高60点）。取り戻せれば進級・卒業の余裕が増えます。', go('進級への影響を見る', '#promo')]));
-  if (!state.sample) {
-    if (!Object.keys(state.absent).length) out.push(['info', '欠課した日は記録しておきましょう', '欠課が上限を超えると、点数にかかわらず0点になります。', go('欠課を記録する', '#attend')]);
-  }
+  if (!Object.keys(state.absent).length) out.push(['info', '欠課した日は記録しておきましょう', '欠課が上限を超えると、点数にかかわらず0点になります。', go('欠課を記録する', '#attend')]);
   return out.slice(0, 6);
 }
 function renderHome() {
@@ -1000,7 +980,7 @@ function renderSubjects() {
       <div class="chips" role="group" aria-label="学年で絞り込む">${ychips.map(([k, l]) => `<button type="button" class="chip" data-fy="${k}" aria-pressed="${String(ui.year) === k}">${l}</button>`).join('')}</div>
       <div class="chips" role="group" aria-label="区分で絞り込む">${cchips.map(([k, l]) => `<button type="button" class="chip" data-fc="${k}" aria-pressed="${ui.cat === k}">${l}</button>`).join('')}</div>
       <label for="q" class="hint">科目名・授業内容・教員名で探す</label>
-      <input id="q" class="search" type="search" value="${esc(ui.q)}" placeholder="例：フーリエ、Python、TOEIC">
+      <input id="q" class="search" type="search" value="${esc(ui.q)}" placeholder="例：微分積分1、プログラミング基礎、英語3">
     </div>
     <div id="slist"></div>
   </section>`;
@@ -1716,7 +1696,7 @@ function sourceCard() {
 
 let downloadsNS = null;
 try { if (window.claude && window.claude.use) window.claude.use('downloads').then(ns => { downloadsNS = ns; if (current() === 'data') renderData(); }).catch(() => {}); } catch (e) {}
-function exportText() { const o = Object.assign({}, state); delete o.sample; return JSON.stringify({ app: 'kosen-tani-kanri', version: 1, exportedAt: new Date().toISOString(), state: o }, null, 1); }
+function exportText() { const o = Object.assign({}, state); return JSON.stringify({ app: 'kosen-tani-kanri', version: 1, exportedAt: new Date().toISOString(), state: o }, null, 1); }
 function renderData(msg) {
   const nGr = Object.keys(state.grades).length, nAb = Object.values(state.absent).reduce((a, b) => a + b, 0), nSt = Object.keys(state.status).length;
   view.innerHTML = `<section class="card">
@@ -1737,7 +1717,7 @@ function renderData(msg) {
   <section class="card">
     <h2>設定とリセット</h2>
     <label class="checks" for="transfer"><input type="checkbox" id="transfer" ${state.choice.transfer ? 'checked' : ''}>4年次編入生として使う（実践数学を選べるようにする）</label>
-    <div class="row"><button type="button" class="btn" id="reset">サンプル入力に戻す</button><button type="button" class="btn" id="clear">入力をすべて消去</button></div>
+    <div class="row"><button type="button" class="btn" id="clear">入力をすべて消去</button></div>
     <p class="hint">「入力をすべて消去」はコースと学年だけを残し、点数・欠課・資格・科目の状態を消します。</p>
   </section>
   ${sourceCard()}
@@ -1756,7 +1736,7 @@ function importState(text) {
   let o; try { o = JSON.parse(text); } catch (e) { return ['ng', 'データの形式が読み取れませんでした。書き出したテキストをそのまま貼り付けてください。']; }
   const st = o && (o.app === 'kosen-tani-kanri' || o.app === 'manabi-compass') ? o.state : null;
   if (!st || !D.courses[st.course] || !(st.year >= 1 && st.year <= 5)) return ['ng', 'このアプリで書き出したデータではないようです。'];
-  state = Object.assign(blank(), st, { sample: false });
+  state = Object.assign(blank(), st); delete state.sample;
   state.choice = Object.assign({}, DEFAULT_CHOICE, st.choice || {});
   if (BASE4_OF[state.choice.domain]) state.choice.base4 = BASE4_OF[state.choice.domain];
   if (!Array.isArray(state.external)) state.external = [];
@@ -1839,7 +1819,7 @@ function renderSetup() {
       <fieldset><legend>いまの学年</legend><div class="yrs" role="radiogroup" aria-label="いまの学年">${[1, 2, 3, 4, 5].map(y => `<button type="button" class="opt" role="radio" aria-checked="${state.year === y}" data-wyear="${y}">${y}年</button>`).join('')}</div></fieldset>
       <fieldset><legend>基盤コース</legend><div class="opts compact" role="radiogroup" aria-label="基盤コース">${Object.keys(D.courses).map(k => `<button type="button" class="opt" role="radio" aria-checked="${state.course === k}" data-wcourse="${k}"><b>${esc(D.courses[k])}</b></button>`).join('')}</div>
       <p class="hint">${state.year === 1 ? '1年の科目は全コース共通です。2年から進みたいコースを選んでおくと、その先の科目も見られます。' : '2年から所属しているコースを選んでください。'}</p></fieldset>
-      <div class="wnav"><button type="button" class="linkbtn" data-wiz="sample">まずはサンプルで見てみる</button><button type="button" class="btn primary big" data-wiz="next">次へ</button></div>
+      <div class="wnav"><span></span><button type="button" class="btn primary big" data-wiz="next">次へ</button></div>
     </section>`;
     return;
   }
@@ -1911,7 +1891,7 @@ function current() { const h = location.hash.replace('#', ''); return VIEWS[h] ?
 let lastView = null;
 function render() {
   let v = current();
-  if (!state.setupDone && !state.sample && v !== 'setup') { location.replace('#setup'); v = 'setup'; }
+  if (!state.setupDone && v !== 'setup') { location.replace('#setup'); v = 'setup'; }
   if (['attend', 'grade'].includes(v)) ui.rec = v;
   if (v === 'setup' && lastView !== 'setup') wiz.step = 1, wiz.fails = null;
   if (lastView !== v) { aui.form = null; aui.q = ''; aui.active = -1; aui.browse = v === 'quals'; aui.edit = null; }
@@ -1920,23 +1900,15 @@ function render() {
   const recLink = document.querySelector('.bnav a[data-group="record"]'); if (recLink) recLink.setAttribute('href', '#' + (ui.rec || 'grade'));
   document.body.classList.toggle('is-setup', v === 'setup' && !state.setupDone);
   syncSetup();
-  document.getElementById('banner').innerHTML = state.sample && v !== 'setup' ? `<div class="banner"><p><b>サンプルを表示しています。</b>知能情報コース3年で、2年の微分積分2が未修得という想定です。</p><button type="button" class="btn primary small" data-startown="1">自分の情報で始める</button></div>` : '';
   VIEWS[v]();
   if (lastView !== v) { window.scrollTo(0, 0); lastView = v; }
 }
-function touch() { if (state.sample) { state.sample = false; state.setupDone = true; const bn = document.getElementById('banner'); if (bn) bn.innerHTML = ''; syncSetup(); } }
-function changed() { touch(); save(); render(); }
+function changed() { save(); render(); }
 
 function syncSetup() {
   const chip = document.getElementById('mechip');
-  if (chip) chip.textContent = state.sample ? 'サンプル表示中' : (state.setupDone ? `${D.courses[state.course].replace('コース', '')}・${state.year}年` : '設定中');
+  if (chip) chip.textContent = state.setupDone ? `${D.courses[state.course].replace('コース', '')}・${state.year}年` : '設定中';
 }
-document.getElementById('banner').addEventListener('click', e => {
-  if (!e.target.closest('[data-startown]')) return;
-  const snap = snapshot();
-  state = blankBase(); save(); location.hash = '#setup'; render();
-  toast('サンプルを閉じました', snap);
-});
 const adderY = () => current() === 'promo' ? (pui.y || state.year) : 0;
 function addQual(q, clearQuery) {
   const k = qkey(q), label = q.name + (q.level ? ' ' + q.level : '');
@@ -2005,9 +1977,8 @@ view.addEventListener('click', e => {
       save(); renderSetup(); return;
     }
     const a = w.dataset.wiz;
-    if (a === 'sample') { state = sample(); save(); location.hash = '#home'; render(); toast('サンプルを表示しました。上の「自分の情報で始める」でいつでも切り替えられます'); return; }
     if (a === 'next' || a === 'back') { const seq = wizSeq(); const i = Math.max(0, seq.indexOf(wiz.step)); wiz.step = seq[Math.min(seq.length - 1, Math.max(0, i + (a === 'next' ? 1 : -1)))]; aui.form = null; aui.q = ''; aui.active = -1; renderSetup(); window.scrollTo(0, 0); return; }
-    if (a === 'done') { state.setupDone = true; state.sample = false; save(); location.hash = '#home'; render(); toast('設定しました。ホームで進級の見通しを確認できます'); return; }
+    if (a === 'done') { state.setupDone = true; save(); location.hash = '#home'; render(); toast('設定しました。ホームで進級の見通しを確認できます'); return; }
   }
   if (e.target.closest('[data-openchoices]')) { ui.copen = true; return; }
   const t = e.target.closest('button, [data-q], a[data-map]');
@@ -2025,7 +1996,7 @@ view.addEventListener('click', e => {
   if (t.dataset.fc) { ui.cat = t.dataset.fc; renderSubjects(); return; }
   if (t.dataset.ab) {
     const id = t.dataset.ab, d = t.dataset.d;
-    state.absent[id] = Math.max(0, (state.absent[id] || 0) + Number(d)); touch(); save();
+    state.absent[id] = Math.max(0, (state.absent[id] || 0) + Number(d)); save();
     if (current() === 'score') { renderScore(); const nb = view.querySelector(`[data-ab="${CSS.escape(id)}"][data-d="${d}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
     const r = attendanceRows(true).find(x => x.s.id === id);
     const old = view.querySelector(`[data-row="${CSS.escape(id)}"]`);
@@ -2038,7 +2009,7 @@ view.addEventListener('click', e => {
     const id = t.dataset.sid, e2 = t.dataset.exoff, c = state.gcfg[id] = state.gcfg[id] || {};
     const off = new Set(c.off || []); off.has(e2) ? off.delete(e2) : off.add(e2); c.off = [...off];
     if (off.has(e2) && state.grades[id]) delete state.grades[id][e2];
-    touch(); save(); renderScore();
+    save(); renderScore();
     const b = view.querySelector(`[data-exoff="${CSS.escape(e2)}"]`); if (b) b.focus({ preventScroll: true });
     return;
   }
@@ -2048,11 +2019,11 @@ view.addEventListener('click', e => {
     const w0 = examWeight(sj), w = Math.max(0, Math.min(100, w0 + Number(t.dataset.wstep)));
     c.w = w;
     const g = state.grades[id]; if (g) Object.keys(g).filter(k => k.startsWith('平常')).forEach(k => { g[k] = Math.min(g[k], 100 - w); });
-    touch(); save(); renderScore();
+    save(); renderScore();
     const b = view.querySelector(`[data-wstep="${t.dataset.wstep}"]`); if (b) b.focus({ preventScroll: true });
     return;
   }
-  if (t.dataset.wreset) { const c = state.gcfg[t.dataset.wreset]; if (c) delete c.w; touch(); save(); renderScore(); return; }
+  if (t.dataset.wreset) { const c = state.gcfg[t.dataset.wreset]; if (c) delete c.w; save(); renderScore(); return; }
   if (t.dataset.sres) {
     const id = t.dataset.sid, k = t.dataset.sres, sj = D.subjects.find(x => x.id === id); const snap = snapshot();
     if (k === 'taking') delete state.status[id]; else state.status[id] = k;
@@ -2098,7 +2069,6 @@ view.addEventListener('click', e => {
   if (t.id === 'copyexp') { const m = document.getElementById('expmsg'); navigator.clipboard.writeText(exportText()).then(() => { m.textContent = 'コピーしました。'; m.className = 'msg ok'; }).catch(() => { const ta = document.getElementById('exp'); ta.focus(); ta.select(); m.textContent = '自動コピーできませんでした。選択された文字をコピーしてください。'; m.className = 'msg ng'; }); return; }
   if (t.id === 'saveexp' && downloadsNS) { const m = document.getElementById('expmsg'); downloadsNS.save({ filename: 'kosen-tani-kanri-backup.json', data: exportText() }).then(() => { m.textContent = '保存しました。'; m.className = 'msg ok'; }).catch(err => { m.textContent = err && err.code === 'declined' ? '保存をキャンセルしました。' : '保存できませんでした。コピーを使ってください。'; m.className = 'msg ng'; }); return; }
   if (t.id === 'doimp') { const r = importState(document.getElementById('imp').value); if (r[0] === 'ok') render(); renderData(r); return; }
-  if (t.id === 'reset') { const snap = snapshot(); state = sample(); save(); location.hash = '#home'; render(); toast('サンプル表示に切り替えました', snap); return; }
   if (t.id === 'clear') { const snap = snapshot(); state = blank(); save(); syncSetup(); renderData(['ok', '入力を消去しました。']); toast('入力を消去しました', snap); return; }
 });
 view.addEventListener('change', e => {
@@ -2148,7 +2118,7 @@ view.addEventListener('input', e => {
     if (t.value === '' || isNaN(v)) delete g[t.dataset.part]; else g[t.dataset.part] = Math.max(0, Math.min(mx, v));
     if (v > mx) t.value = mx;
     if (!Object.keys(g).length) delete state.grades[s.id];
-    state.gradeSubject = s.id; touch(); save();
+    state.gradeSubject = s.id; save();
     updateScore(s);
   }
 });
