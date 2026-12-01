@@ -122,16 +122,26 @@ button, select, input { font: inherit; color: inherit; }
 .alerts a { color: var(--accent); }
 
 /* meters */
-.meters { display: grid; gap: 10px; }
-.meter { display: grid; grid-template-columns: 9.5em 1fr 6.5em; gap: 8px; align-items: center; font-size: 13px; }
-.meter .bar { position: relative; height: 12px; background: var(--paper); border-radius: 3px; border: 1px solid var(--line); overflow: hidden; }
-.meter .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
-.meter .proj { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(45deg, var(--accent) 0 3px, var(--accent-soft) 3px 6px); opacity: 0.8; }
-.meter .req { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); }
-.meter .val { text-align: right; font-family: var(--font-num); font-size: 12.5px; }
-.meter .val.short { color: var(--crit); font-weight: 600; }
-.meter .lab small { display: block; color: var(--muted); font-size: 11px; line-height: 1.3; }
-@media (max-width: 480px) { .meter { grid-template-columns: 7.5em 1fr 5.8em; } }
+.meters { display: grid; gap: 14px; }
+.mgroup { font-size: 12.5px; color: var(--muted); font-weight: 700; margin: 6px 0 -4px; padding-top: 10px; border-top: 1px solid var(--line); }
+.mkey { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+.mkey .sw.mplan { background: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+.meter { display: grid; gap: 5px; }
+.meter .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.meter .lab { font-weight: 700; font-size: 14px; }
+.meter .lab small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
+.meter .val { font-family: var(--font-num); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.meter .val b { font-size: 17px; color: var(--ink); }
+.meter .bar { position: relative; height: 10px; background: var(--paper); border-radius: 999px; border: 1px solid var(--line); overflow: hidden; }
+.meter .fill, .meter .proj { position: absolute; inset: 0 auto 0 0; border-radius: 999px; }
+.meter .fill { background: var(--accent); }
+.meter .proj { background: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+.meter.short .proj { background: color-mix(in srgb, var(--crit) 25%, var(--surface)); }
+.meter .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.meter .st2 { font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.meter .st2.ok { color: var(--good); background: var(--good-soft); }
+.meter .st2.ng { color: var(--crit); background: var(--crit-soft); }
+.meter .st2.done { color: var(--paper); background: var(--good); }
 
 /* subject list */
 .filters { display: grid; gap: 8px; }
@@ -740,16 +750,22 @@ function ruler(sm) {
     ${marks}${ticks}
   </svg>`;
 }
+/* 卒業要件のメーター。バーの右端＝卒業に必要な量。濃い部分＝修得済み、薄い部分＝計画どおり取れたときの量 */
 function meter(label, sub, o, unit) {
-  const top = Math.max(o.planned, o.req) * 1.12 || 1;
+  const req = o.req || 1;
+  const pct = v => Math.min(100, v / req * 100);
+  const left = Math.max(0, o.req - o.earned);
   const short = o.planned < o.req;
-  return `<div class="meter"><div class="lab">${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>
-    <div class="bar" role="img" aria-label="${esc(label)}：修得${o.earned}、計画${o.planned}、要件${o.req}${unit}">
-      <div class="proj" style="width:${o.planned / top * 100}%"></div>
-      <div class="fill" style="width:${o.earned / top * 100}%"></div>
-      <div class="req" style="left:${o.req / top * 100}%"></div>
+  const st = o.earned >= o.req ? '<span class="st2 done">達成</span>'
+    : short ? `<span class="st2 ng">計画では${o.req - o.planned}${unit}不足</span>`
+    : `<span class="st2 ok">計画どおりなら達成${o.planned > o.req ? `・余裕${o.planned - o.req}` : ''}</span>`;
+  return `<div class="meter${short ? ' short' : ''}">
+    <div class="top"><span class="lab">${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="val"><b>${o.earned}</b> ／ ${o.req}${unit}</span></div>
+    <div class="bar" role="img" aria-label="${esc(label)}：必要${o.req}${unit}のうち修得${o.earned}${unit}、計画では${o.planned}${unit}">
+      <div class="proj" style="width:${pct(o.planned)}%"></div>
+      <div class="fill" style="width:${pct(o.earned)}%"></div>
     </div>
-    <div class="val ${short ? 'short' : ''}">${o.earned}／${o.planned}<span style="color:var(--muted)">／${o.req}</span></div></div>`;
+    <div class="foot"><span>${left ? `あと${left}${unit}` : '必要な分を修得済み'}</span>${st}</div></div>`;
 }
 /* 落とせる科目の計算。4年までは進級の条件に加えて、卒業の条件（合計・一般/専門・DP区分・SDGs科目）も崩さないかを調べる */
 function dropInfo(Y) {
@@ -846,14 +862,15 @@ function renderHome() {
   ${mustCard()}
   <details class="card" ${y === 5 ? 'open' : ''}>
     <summary>卒業要件の進み具合</summary>
+    <p class="mkey"><span><i class="sw earned"></i>修得済み</span><span><i class="sw mplan"></i>計画どおり取れた場合</span><span>バーの右端＝卒業に必要な量</span></p>
     <div class="meters">
-      ${meter('合計', '167単位以上', { earned: sm.earned, planned: sm.planned, req: GRAD.total }, '単位')}
-      ${meter('一般科目', '75単位以上', sm.gen, '単位')}
-      ${meter('専門科目', '82単位以上', sm.spc, '単位')}
+      ${meter('合計', '', { earned: sm.earned, planned: sm.planned, req: GRAD.total }, '単位')}
+      ${meter('一般科目', '', sm.gen, '単位')}
+      ${meter('専門科目', '', sm.spc, '単位')}
+      ${meter('SDGs科目', '', sm.sdgs, '科目')}
+      <p class="mgroup">分野別（ディプロマ・ポリシー）</p>
       ${Object.keys(sm.dp).map(k => meter('DP-' + k, DPNAME[k], sm.dp[k], '単位')).join('')}
-      ${meter('SDGs科目', '5科目以上', sm.sdgs, '科目')}
     </div>
-    <p class="hint">数字は「修得／計画／必要」です。濃い部分が修得済み、斜線が計画どおり取れた場合、黒い線が必要な量です。</p>
   </details>
 `;
 }
