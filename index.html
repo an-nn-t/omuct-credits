@@ -272,6 +272,11 @@ textarea { width: 100%; min-height: 140px; font-family: var(--font-num); font-si
 .prow { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .prow .sub { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .prow.dropped .nm { text-decoration: line-through; color: var(--muted); }
+.prow .pmain { display: block; color: var(--ink); text-decoration: none; border-radius: 6px; }
+.prow .pmain .nm { font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.prow .pmain .pchev { color: var(--accent); flex: none; }
+.prow .pmain:focus-visible .nm { color: var(--accent); }
+@media (hover: hover) { .prow .pmain:hover .nm { color: var(--accent); } }
 .prow select { border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; background: var(--surface); min-height: 34px; font-size: 13px; }
 .prow select.risk { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
 .prow select.fail { border-color: var(--crit); color: var(--crit); background: var(--crit-soft); }
@@ -1175,6 +1180,8 @@ function scoreForm(s, g) {
     ${g.W ? `<p class="hint">試験は、受けた回の平均点が${g.W}%分になります。${g.two ? '通年の科目は、前期と後期の評点の平均で計算します。' : ''}</p>` : ''}
     <div class="halves">${g.halves.map(halfHTML).join('')}</div>`;
 }
+/* 点数の画面を開いた元の画面（戻るリンクと下のタブの表示に使う） */
+const BACK = { grade: '成績の一覧', promo: '進級チェック', home: 'ホーム', subjects: '科目の一覧' };
 function renderScore() {
   const s = scoreSubject();
   if (!s) { view.innerHTML = '<section class="card"><p class="hint">科目がありません。</p><a class="btn" href="#grade">成績の一覧へ</a></section>'; return; }
@@ -1189,7 +1196,8 @@ function renderScore() {
   const st = statusOf(s);
   const lim = g.att, pct = Math.min(100, lim.ab / lim.sessions * 100), limPct = lim.lim / lim.sessions * 100;
   const col = lim.left < 0 ? 'var(--crit)' : (lim.left <= 2 ? 'var(--warn)' : 'var(--accent)');
-  view.innerHTML = `<a class="back" href="#grade"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>成績の一覧</a>
+  const from = BACK[ui.scoreFrom] ? ui.scoreFrom : 'grade';
+  view.innerHTML = `<a class="back" href="#${from}"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${BACK[from]}</a>
   <section class="card">
     <h2 class="sname2">${esc(s.name)}<small>${s.credits}単位・${esc(y.term)}・${esc(y.teachers)}</small></h2>
     <div class="stats">${s.must ? '<span class="pill must">必修得</span>' : ''}${s.passfail ? '<span class="pill">合否で評価</span>' : ''}${isRetryless(s) ? '<span class="pill crit">再認定試験なし</span>' : ''}</div>
@@ -1621,7 +1629,8 @@ function renderPromo() {
     else if (sg.g && !sg.g.ok) { flag = '<span class="pill warn">進級は可・卒業で不足</span>'; why = `<span>（卒業時に${esc(sg.g.reasons[0])}）</span>`; }
     else flag = '<span class="pill good">これだけなら落としても可</span>';
     if (Y === state.year && !s.passfail) { const gi = gradeInfo(s); why += gi.level === 'ng' ? '<span class="pill crit">点数では60点に届かない</span>' : gi.level === 'att' ? '<span class="pill crit">欠課が上限超え</span>' : (gi.level === 'hard' || gi.level === 'need') ? `<span class="pill ${gi.level === 'hard' ? 'warn' : ''}">${esc(gi.needText(60))}が必要</span>` : gi.level === 'ok' ? '<span class="pill good">60点に到達</span>' : ''; }
-    return `<div class="prow ${ps === 'risk' || ps === 'fail' ? 'dropped' : ''}"><div><div class="nm">${esc(s.name)}</div><div class="sub"><span class="num">${s.credits}単位</span><span>${s.cat === 'general' ? '一般' : '専門'}</span>${s.dp ? `<span class="pill dp">DP-${s.dp}</span>` : ''}${s.sdgs ? '<span class="pill sdgs">SDGs</span>' : ''}${s.rishu === '選' || s.outside ? '<span class="pill">選択</span>' : ''}${flag}${why}</div></div>
+    const link = Y === state.year;
+    return `<div class="prow ${ps === 'risk' || ps === 'fail' ? 'dropped' : ''}"><${link ? `a class="pmain" href="#score" data-gsel="${esc(s.id)}"` : 'div'}><div class="nm">${esc(s.name)}${link ? '<svg class="pchev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</div><div class="sub"><span class="num">${s.credits}単位</span><span>${s.cat === 'general' ? '一般' : '専門'}</span>${s.dp ? `<span class="pill dp">DP-${s.dp}</span>` : ''}${s.sdgs ? '<span class="pill sdgs">SDGs</span>' : ''}${s.rishu === '選' || s.outside ? '<span class="pill">選択</span>' : ''}${flag}${why}</div></${link ? 'a' : 'div'}>
       <select class="${ps}" data-pst="${esc(s.id)}" aria-label="${esc(s.name)}の見込み">${Object.entries(PSTATE).map(([k, l]) => `<option value="${k}" ${k === ps ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
   }).join('');
   const electHTML = (() => {
@@ -1651,7 +1660,7 @@ function renderPromo() {
     ${calc}
   </section>
   <section class="card">
-    <h2>${Y}年の科目<small>見込みを「落ちそう」にすると、落とした前提で計算し直します</small></h2>
+    <h2>${Y}年の科目<small>見込みを「落ちそう」にすると、落とした前提で計算し直します${Y === state.year ? '。科目名を押すと、点数と欠課を入れて成績を計算できます' : ''}</small></h2>
     <div>${curRows || '<p class="hint">科目がありません。</p>'}</div>
   </section>
   ${pastHTML ? `<section class="card"><h2>前の学年の科目</h2><p class="ckey">チェックあり＝<em class="key-ok">取れた科目</em>です。<em class="key-ng">取れなかった科目</em>はチェックを外してください。外した科目は赤い下線で表示されます。</p>${pastHTML}</section>` : ''}
@@ -1912,13 +1921,18 @@ function render() {
   if (['attend', 'grade'].includes(v)) ui.rec = v;
   if (v === 'setup' && lastView !== 'setup') wiz.step = 1, wiz.fails = null;
   if (lastView !== v) { aui.form = null; aui.q = ''; aui.active = -1; aui.browse = v === 'quals'; aui.edit = null; }
-  const g = GROUP[v] || 'home';
+  const g = (v === 'score' && GROUP[ui.scoreFrom]) || GROUP[v] || 'home';
   document.querySelectorAll('.bnav a').forEach(a => { if (a.dataset.group === g) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const recLink = document.querySelector('.bnav a[data-group="record"]'); if (recLink) recLink.setAttribute('href', '#' + (ui.rec || 'grade'));
   document.body.classList.toggle('is-setup', v === 'setup' && !state.setupDone);
   syncSetup();
   VIEWS[v]();
-  if (lastView !== v) { window.scrollTo(0, 0); lastView = v; }
+  if (lastView !== v) {
+    /* 点数の画面から戻ったときは、開いた科目の位置に戻す */
+    const back = lastView === 'score' && v === ui.scoreFrom && ui.backSel ? view.querySelector(`[data-gsel="${CSS.escape(ui.backSel)}"]`) : null;
+    if (back) back.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0);
+    lastView = v;
+  }
 }
 function changed() { save(); render(); }
 
@@ -1983,7 +1997,7 @@ function submitAddForm() {
 }
 view.addEventListener('click', e => {
   const gs = e.target.closest('[data-gsel]');
-  if (gs) { state.gradeSubject = gs.dataset.gsel; save(); if (current() === 'score') renderScore(); }
+  if (gs) { const cv = current(); if (cv !== 'score') { ui.scoreFrom = cv; ui.backSel = gs.dataset.gsel; } state.gradeSubject = gs.dataset.gsel; save(); if (cv === 'score') renderScore(); }
   const w = e.target.closest('[data-wyear], [data-wcourse], [data-wfails], [data-wiz]');
   if (w) {
     if (w.dataset.wyear) { state.year = Number(w.dataset.wyear); save(); renderSetup(); return; }
